@@ -1,0 +1,20 @@
+image:
+  repository: registry.example.ch/ai/saf
+  tag: "1.0.0"
+replicas: 2
+resources:
+  requests: {cpu: 250m, memory: 384Mi}
+  limits: {cpu: "1", memory: 768Mi}
+autoscaling: {enabled: true, min: 2, max: 8, cpu: 70}
+model:
+  # an OpenAI-compatible endpoint inside the tenant (PHOENIQS AI Model Service, vLLM, TGI)
+  url: https://models.internal.example.ch/v1
+  small: apertus-8b-instruct
+  large: apertus-70b-instruct
+  secretName: saf-model-key     # key "api-key"
+  egressCIDR: 10.20.0.0/16      # where the model endpoint lives; nothing else is reachable
+approvalTimeoutSeconds: 300
+workers: 4
+route:
+  enabled: true                 # OpenShift Route; set false and use an Ingress elsewhere
+  host: ""

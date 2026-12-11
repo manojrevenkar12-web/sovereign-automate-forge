@@ -1,0 +1,17 @@
+.weeks-card { background: var(--paper); border-radius: var(--r3); padding: var(--s5); }
+.legend { list-style: none; padding: 0; margin: 0 0 var(--s3); display: flex; flex-wrap: wrap; gap: var(--s4); font-size: var(--t-sm); color: var(--muted); }
+.swatch { display: inline-block; width: var(--s4); height: 3px; vertical-align: middle; margin-right: var(--s2); background: var(--quiet); }
+.swatch.s-lead { background: var(--lake); }
+.swatch.s-ref { background: var(--ink); }
+.swatch.s-drift { background: var(--ochre); }
+.weeks-svg { width: 100%; height: auto; display: block; }
+.weeks-svg .grid { stroke: var(--line-soft); }
+.weeks-svg .tick { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.weeks-svg .line { fill: none; stroke-width: 2; stroke: var(--quiet); }
+.weeks-svg .line.s-lead { stroke: var(--lake); }
+.weeks-svg .line.s-ref { stroke: var(--ink); stroke-dasharray: 4 4; }
+.weeks-svg .drift { stroke: var(--ochre); stroke-dasharray: 3 3; }
+.weeks-svg .drift-label { fill: var(--ochre); font-size: 11px; font-family: var(--font); }
+.weeks-svg .cross { stroke: var(--line); }
+.weeks-svg .hit { fill: transparent; outline: none; }
+.readout { color: var(--muted); font-size: var(--t-sm); margin: var(--s3) 0 0; min-height: 3em; }

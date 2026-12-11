@@ -1,0 +1,27 @@
+# The platform's settings: designs, costs, the compiler. Changing this file is a change to gate.
+lead: platform
+designs:
+  react_8b:            {pattern: react, routing: true,  structured: false, guard: false, pii: false, trim: false, approvals: none, ask_human: false, reflect: false, memory: false, compiler: false}
+  react_70b:           {pattern: react, routing: false, structured: false, guard: false, pii: false, trim: false, approvals: none, ask_human: false, reflect: false, memory: false, compiler: false}
+  plan_exec:           {pattern: plan_exec, structured: true, guard: false, pii: false, trim: false, approvals: none, ask_human: false, reflect: false, memory: false, compiler: false}
+  platform:            {}
+  platform_no_compiler: {compiler: false}
+  platform_no_guard:   {guard: false}
+  platform_no_approvals: {approvals: none}
+  platform_no_reflection: {reflect: false}
+  platform_no_memory:  {memory: false}
+  platform_all_70b:    {routing: false}
+
+compiler: {min_support: 6, share: 0.8, agree: 0.8, window: 30, replay: 5, replay_pass: 0.8, demote_after: 2, verify_rate: 0.2}
+memory_min_score: 0.45
+
+prices:
+  models:
+    # GPU-seconds per 1k tokens on one H100-class GPU (prefill is batched, decode is not) and serving speed
+    open-8b:  {gpu_s_per_1k_in: 0.012, gpu_s_per_1k_out: 0.35, prefill_tps: 9000, decode_tps: 140}
+    open-70b: {gpu_s_per_1k_in: 0.10,  gpu_s_per_1k_out: 2.6,  prefill_tps: 2500, decode_tps: 45}
+  tool_latency_s: {sql: 0.01, rest: 0.08, browser: 0.6, python: 0.02, bash: 0.02, ask_human: 0}
+  human: {approval_min: 1.0, clarify_min: 2.0, handoff_min: 8.0}
+  chf: {gpu_hour: 4.0, staff_hour: 95, wrong_answer: 40, unsafe_write: 1500}
+
+reproduction: {rel: 0.02, abs: 0.002}

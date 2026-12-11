@@ -1,0 +1,56 @@
+/* One place for colour, type, space and motion. Components use these names, never raw values. */
+:root {
+  --mist: #eef1f3;
+  --paper: #ffffff;
+  --ink: #142029;
+  --muted: #5b6874;
+  --line: #d5dce1;
+  --line-soft: #e6ebee;
+  --lake: #1f5e7a;
+  --lake-soft: #dce9ef;
+  --moss: #3f7a4e;
+  --moss-soft: #e1eee4;
+  --ochre: #8f5c12;
+  --ochre-soft: #f5ead7;
+  --carmine: #a3323c;
+  --carmine-soft: #f6e1e3;
+  --quiet: #9aa6af;
+
+  --font: "Familjen Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --t-xs: 12px;
+  --t-sm: 14px;
+  --t-md: 16px;
+  --t-lg: 20px;
+  --t-xl: 30px;
+  --t-2xl: 52px;
+  --lh-tight: 1.08;
+  --lh-body: 1.55;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 56px;
+  --s8: 88px;
+  --r1: 4px;
+  --r2: 8px;
+  --r3: 14px;
+  --bar-h: 18px;
+  --strip-h: 34px;
+  --max: 1120px;
+  --measure: 68ch;
+
+  --dur-quick: 180ms;
+  --dur-std: 280ms;
+  --dur-emph: 1.1s;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+* { box-sizing: border-box; }
+html { background: var(--mist); color: var(--ink); font-family: var(--font); font-size: var(--t-md); line-height: var(--lh-body); }
+body { margin: 0; }
+:focus-visible { outline: 2px solid var(--lake); outline-offset: 2px; border-radius: var(--r1); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

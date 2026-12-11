@@ -1,0 +1,15 @@
+.hero { max-width: var(--max); margin: 0 auto; padding: var(--s8) var(--s5) var(--s5); }
+.kicker { color: var(--muted); font-size: var(--t-sm); margin: 0 0 var(--s4); }
+.hero h1 { font-size: var(--t-2xl); line-height: var(--lh-tight); letter-spacing: -0.02em; font-weight: 700; margin: 0 0 var(--s5); max-width: 18ch; }
+.hero-lede { font-size: var(--t-lg); max-width: 60ch; margin: 0 0 var(--s6); }
+.hero-lede strong { color: var(--lake); font-weight: 600; }
+.strips { display: grid; gap: var(--s4); background: var(--paper); border-radius: var(--r3); padding: var(--s5); }
+.strip-meta { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s2); }
+.strip-label { font-weight: 600; }
+.strip-nums { color: var(--muted); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.strip-track { background: var(--mist); border-radius: var(--r2); height: var(--strip-h); overflow: hidden; }
+.strip { height: 100%; display: flex; gap: 2px; padding: 2px; min-width: var(--s5); }
+.strip .cell { flex: 1; border-radius: calc(var(--r2) - 3px); }
+.strip-agent .cell { background: var(--quiet); }
+.strip-workflow .cell { background: var(--lake); }
+@media (max-width: 640px) { .hero h1 { font-size: var(--t-xl); } .hero { padding-top: var(--s7); } }

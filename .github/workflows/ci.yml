@@ -1,0 +1,74 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -c constraints.txt -e ".[dev]"
+      - run: ruff check src tests
+      - name: Tests (tools, guards, policy, compiler, runtime, service, study discipline)
+        run: pytest -q
+      - name: The runtime never imports the truth
+        run: |
+          ! grep -rnE "^\s*(from|import) saf\.(world\.(tasks|oracle)|sim)" src/saf/agent src/saf/tools src/saf/automate
+      - name: Pre-registered claims hold on the committed results
+        run: saf claims
+      - name: README, charts and dashboard data are generated, not edited
+        run: |
+          saf readme && saf export
+          git diff --exit-code README.md docs/charts/ dashboard/public/data/
+      - name: Rerunning the dev weeks here gives the same numbers and verdicts
+        run: |
+          cp results/dev.json /tmp/dev.json
+          saf dev
+          saf reproduce /tmp/dev.json
+
+  service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The service builds, runs as non-root, answers a demo request and holds a write for a person
+        run: |
+          docker build -t saf:ci .
+          docker run -d -p 8080:8080 --name api saf:ci
+          for i in $(seq 1 60); do curl -sf localhost:8080/readyz && break; sleep 2; done || true
+          curl -sf localhost:8080/readyz || { docker logs api; exit 1; }
+          test "$(docker exec api id -u)" = "10001"
+          rid=$(curl -sf localhost:8080/v1/runs -H 'content-type: application/json' -d '{"demo": {"week": 3, "index": 11}}' | jq -r .id)
+          for i in $(seq 1 60); do s=$(curl -sf localhost:8080/v1/runs/$rid | jq -r .status); [ "$s" = done ] && break; sleep 1; done
+          curl -sf localhost:8080/v1/runs/$rid | jq -e '.score.correct == true and (.writes | length) == 0'
+          rid=$(curl -sf localhost:8080/v1/runs -H 'content-type: application/json' -d '{"demo": {"week": 3, "index": 9}}' | jq -r .id)
+          for i in $(seq 1 60); do aid=$(curl -sf localhost:8080/v1/approvals | jq -r --arg r "$rid" '.[] | select(.run == $r) | .id'); [ -n "$aid" ] && break; sleep 1; done
+          test -n "$aid"
+          curl -sf localhost:8080/v1/approvals/$aid -H 'content-type: application/json' -d '{"approve": true, "actor": "ci"}'
+          for i in $(seq 1 60); do s=$(curl -sf localhost:8080/v1/runs/$rid | jq -r .status); [ "$s" = done ] && break; sleep 1; done
+          curl -sf localhost:8080/v1/runs/$rid | jq -e '.score.correct == true and (.writes | length) == 1'
+          curl -sf localhost:8080/v1/runs/$rid/trace | jq -e '.spans | length >= 2'
+          curl -sf localhost:8080/metrics | grep -q saf_gpu_seconds_total
+
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: The Helm chart lints and renders
+        run: |
+          helm lint deploy/helm/saf
+          helm template saf deploy/helm/saf > /tmp/rendered.yaml
+          grep -q "kind: NetworkPolicy" /tmp/rendered.yaml && grep -q "kind: Route" /tmp/rendered.yaml
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: dashboard }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: dashboard/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

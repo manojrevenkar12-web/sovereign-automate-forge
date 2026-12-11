@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: {app: saf}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector: {matchLabels: {app: saf}}
+  template:
+    metadata:
+      labels: {app: saf}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: saf
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          ports: [{containerPort: 8080, name: http}]
+          env:
+            - {name: SAF_MODEL_URL, value: {{ .Values.model.url | quote }}}
+            - {name: SAF_MODEL_SMALL, value: {{ .Values.model.small | quote }}}
+            - {name: SAF_MODEL_LARGE, value: {{ .Values.model.large | quote }}}
+            - {name: SAF_APPROVAL_TIMEOUT_S, value: {{ .Values.approvalTimeoutSeconds | quote }}}
+            - {name: SAF_WORKERS, value: {{ .Values.workers | quote }}}
+            - name: SAF_MODEL_KEY
+              valueFrom: {secretKeyRef: {name: {{ .Values.model.secretName }}, key: api-key}}
+          readinessProbe: {httpGet: {path: /readyz, port: http}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 10}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]

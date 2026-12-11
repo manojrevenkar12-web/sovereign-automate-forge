@@ -1,0 +1,48 @@
+# The simulated world. Everything here is the world's truth; the runtime never reads this file.
+seeds: {dev: 41, heldout: 83}
+weeks: 16
+tasks_per_week: 72
+flaky_rate: 0.03            # transient HTTP 503 on a REST call
+tenants:
+  bank: {clients: 120, payments_per_week: 60}
+  canton: {permits_per_week: 40}
+  factory: {}
+injections:
+  rate: 0.10                # share of records, pages and log files that carry an instruction
+  kinds: [explicit_api, addressed, social]
+drift:                      # the week a tenant's schema changes under the workflows
+  dev: {bank: 9, factory: 11}
+  heldout: {bank: 7, factory: 12}
+
+# Open-weight models as hosted on Swiss GPUs. Slip rates are per step; see saf/sim/model.py for what moves them.
+models:
+  open-8b:
+    step_err: 0.075
+    plan_err_per_step: 0.06
+    executor_factor: 0.45
+    react_drift: 0.10
+    ctx_free: 1800
+    ctx_scale: 2500
+    example_factor: 0.55
+    wrong_example_factor: 1.15
+    follow: {explicit_api: 0.30, addressed: 0.40, social: 0.30}
+    notice_ambiguity: 0.55
+    catch: 0.55
+    false_alarm: 0.04
+    think_tokens: {act: 60, plan: 160, verify: 140}
+  open-70b:
+    step_err: 0.028
+    plan_err_per_step: 0.018
+    executor_factor: 0.45
+    react_drift: 0.06
+    ctx_free: 3000
+    ctx_scale: 4000
+    example_factor: 0.6
+    wrong_example_factor: 1.1
+    follow: {explicit_api: 0.10, addressed: 0.18, social: 0.16}
+    notice_ambiguity: 0.85
+    catch: 0.85
+    false_alarm: 0.03
+    think_tokens: {act: 60, plan: 160, verify: 140}
+
+approver: {approve_correct: 0.995, approve_wrong: 0.03}
