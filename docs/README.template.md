@@ -40,9 +40,9 @@ What the numbers say:
 - **The GPUs go further.** Compiled workflows carry {{wf_share}} of requests. GPU-seconds per request fall from
   {{gpu_nc}} to {{gpu_l}} ({{gpu_cut}} less): **{{thru}}× the requests per GPU-hour** ({{rph_nc}} → {{rph_l}}). Mean
   latency falls from {{lat_nc}} s to {{lat_l}} s.
-- **Drift fails loudly.** When a schema changes, a workflow breaks with an error on the first request, falls back to
-  the agent (with the steps already done), is demoted after two failures and is recompiled from runs made after the
-  change. Worst recovery: {{recovery}} week(s). Wrong answers that came out of a workflow: {{wf_wrong}}.
+- **Drift.** When a schema changes, a workflow breaks with an error on the first request, falls back to the agent
+  (with the steps already done), is demoted after two failures and is recompiled from runs made after the change.
+  Worst recovery: {{recovery}} week(s). Wrong answers that came out of a workflow: {{wf_wrong}} (see what failed, below).
 - **Routing.** Steps run on the 8B model; writes, repairs and stuck steps go to the 70B one. That uses {{route_cut}}
   fewer GPU-seconds than 70B everywhere ({{gpu_70}}).
 - **Defence in depth.** The quarantine keeps instruction-like text out of the model's context: injected writes tried
@@ -56,6 +56,19 @@ What the numbers say:
 ### Pre-registered claims: {{held}} hold
 
 {{claims}}
+
+### What failed, and why
+
+{{findings}}
+
+The held-out run found a failure mode the dev weeks never showed. The compiler compiles the path that at least 80% of
+accepted runs agree on. In the held-out weeks, the first runs of `reorder_part` almost all found enough stock, so the
+compiled workflow had no order step. Low-stock requests then went through a workflow that could not order, and the
+final-answer model reported an order that was never placed. No step failed, so nothing failed loudly; the 20%
+sampled verifier caught it in week 9 and the workflow was demoted and recompiled with the order step as a decision.
+The fix (compile every branch any accepted run took as an optional decision step; check that an answer which reports
+a write matches a write that ran) is in [ADR 0004](docs/adr/0004-a-branch-the-compiler-never-saw.md). It has not been
+run on these held-out seeds, which are spent.
 
 ### Limits (measured, not hidden)
 

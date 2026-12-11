@@ -149,6 +149,8 @@ def render(root: Path) -> None:
         "wf_table": wf_rows or "| – | – | – | – | – | – |",
         "events": events or "| – | – | – | – | – | – |",
         "seconds": r["seconds"],
+        "findings": ("\n".join(f"- ❌ **{x['id']}**: " + "; ".join(f"`{c['path']}` was {c['lhs']} against {c['op']} {c['rhs']}" for c in x["checks"] if not c["ok"])
+                               for x in cl["claims"] if not x["holds"]) or "- Every claim held.") if cl else "- Not evaluated yet.",
         "drift": ", ".join(f"{t} in week {wk}" for t, wk in world["drift"][split].items()),
     }
     text = (root / "docs/README.template.md").read_text()
